@@ -12,7 +12,7 @@
 </head>
 <body><main><div class="top"><img src="/psynovia-logo.png" alt="Psynovia"><div><strong>Psynovia</strong><div class="hint">Interner Befundversand</div></div></div>
 <section class="card"><h1>Befund und Dokumente sicher bereitstellen</h1><p>Dateien werden <strong>vor dem Upload in diesem Browser</strong> mit AES-256-GCM verschlüsselt. Der Entschlüsselungsschlüssel wird nicht an Psynovia, Netlify oder Supabase übertragen.</p>
-<div class="mode-switch" aria-label="Versandart"><button type="button" id="modeReport" class="selected" aria-pressed="true">Befundbericht</button><button type="button" id="modeSecure" aria-pressed="false">Sichere Dokumente</button></div>
+<div class="mode-switch" aria-label="Versandart"><button type="button" id="modeReport" class="selected" aria-pressed="true">Befundbericht</button><button type="button" id="modeSecure" aria-pressed="false">Sichere Dokumente</button><button type="button" id="modeReferral" aria-pressed="false">Klinische Zuweisung (Beta)</button></div>
 <div id="reportFields" class="form-panel">
 <label for="admin">Interner Admin-Schlüssel</label><input id="admin" type="password" autocomplete="off">
 <label for="caseId">Fall-ID</label><input id="caseId" placeholder="CHIEM-2026-XXXXXXXX" autocomplete="off">
@@ -32,13 +32,32 @@
 <div id="secureFileList" class="secure-files" aria-live="polite"></div>
 <button id="secureGo" type="button">Dateien verschlüsseln und bereitstellen</button>
 </div>
+<div id="referralFields" class="form-panel" hidden>
+<p class="hint">Du legst die Patientendaten einmalig an. Anschließend bekommst du einen Link für die behandelnde Fachperson und einen separaten internen Antwortlink. Beide Links musst du sicher aufbewahren. <strong>Es werden keine E-Mails an die Klinik versendet.</strong></p>
+<label for="referralAdmin">Interner Admin-Schlüssel</label><input id="referralAdmin" type="password" autocomplete="off">
+<label for="referralCase">Fall-ID</label><input id="referralCase" placeholder="CHIEM-2026-XXXXXXXX" autocomplete="off" spellcheck="false">
+<label for="referralName">Name der Patientin / des Patienten</label><input id="referralName" autocomplete="off" placeholder="Vor- und Nachname">
+<label for="referralBirth">Geburtsdatum</label><input id="referralBirth" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="TT.MM.JJJJ">
+<button type="button" id="referralGo">Zuweisungsbogen-Link erzeugen</button>
+<p class="hint">Die Personendaten werden vor der Übermittlung im Browser verschlüsselt. Der Antwortlink wird später zur Entschlüsselung benötigt und kann nicht rekonstruiert werden.</p>
+<div id="referralResult" class="box ok" style="display:none">
+<strong>Zwei Links wurden erzeugt.</strong>
+<p class="hint"><b>1. Für die behandelnde Fachperson:</b> Diesen Link manuell per E-Mail verschicken.</p>
+<div id="referralRecipientLink" class="link"></div><button id="copyReferralRecipient" class="copy" type="button">Link für Behandler:in kopieren</button>
+<p class="hint" style="margin-top:16px"><b>2. Nur für dich:</b> Diesen Antwortlink sicher speichern. Damit kannst du später die Rückmeldung entschlüsseln.</p>
+<div id="referralAdminLink" class="link"></div><button id="copyReferralAdmin" class="copy" type="button">Internen Antwortlink kopieren</button>
+<p class="hint">Die Anfrage bleibt 30 Tage für die Behandlerin abrufbar. Nach Absenden informiert dich Psynovia per neutraler E-Mail über eine neue Rückmeldung.</p>
+</div></div>
 <div id="err" class="err"></div>
 <div id="secureResult" class="box ok" style="display:none"><strong>Dokumente bereitgestellt.</strong><p>Es wurde ein persönlicher Link erstellt. Er wird nicht automatisch per E-Mail verschickt.</p><div id="secureLink" class="link"></div><button id="copySecureLink" type="button" class="copy">Link kopieren</button><p class="hint">Wichtig: Der Link enthält auch den Entschlüsselungsschlüssel. Nur an die richtige Person und über einen geeigneten Kanal weitergeben.</p></div><div id="result" class="box ok" style="display:none"><strong>Fertig.</strong><p>Es wurden zwei getrennte Abruflinks für dieselbe verschlüsselte Datei erzeugt.</p><div class="recipient"><strong>Patient:innen-Link</strong><div id="patientLink" class="link"></div><button id="copyPatient" class="copy" type="button">Patient:innen-Link kopieren</button></div><div class="recipient"><strong>Klinik-Link</strong><div id="clinicLink" class="link"></div><button id="copyClinic" class="copy" type="button">Klinik-Link kopieren</button></div><p class="hint">Beide Links verwenden dieselbe verschlüsselte PDF, aber unterschiedliche Zugriffstoken. Abrufe können dadurch getrennt als Patient:in oder Klinik erkannt werden.</p></div></section></main>
 <script>
 const API="/.netlify/functions/patient-report",SECURE_API="/.netlify/functions/secure-document-send";
-const modeReport=document.getElementById("modeReport"),modeSecure=document.getElementById("modeSecure"),reportFields=document.getElementById("reportFields"),secureFields=document.getElementById("secureFields"),secureResult=document.getElementById("secureResult"),secureLink=document.getElementById("secureLink"),secureGo=document.getElementById("secureGo"),secureFiles=document.getElementById("secureFiles"),secureDob=document.getElementById("secureDob"),secureRequireDob=document.getElementById("secureRequireDob");
-function setMode(secure){reportFields.hidden=secure;secureFields.hidden=!secure;modeReport.classList.toggle("selected",!secure);modeSecure.classList.toggle("selected",secure);modeReport.setAttribute("aria-pressed",String(!secure));modeSecure.setAttribute("aria-pressed",String(secure));document.getElementById("result").style.display="none";secureResult.style.display="none";showErr("")}
-modeReport.onclick=()=>setMode(false);modeSecure.onclick=()=>setMode(true);
+const modeReport=document.getElementById("modeReport"),modeSecure=document.getElementById("modeSecure"),modeReferral=document.getElementById("modeReferral"),referralFields=document.getElementById("referralFields"),reportFields=document.getElementById("reportFields"),secureFields=document.getElementById("secureFields"),secureResult=document.getElementById("secureResult"),secureLink=document.getElementById("secureLink"),secureGo=document.getElementById("secureGo"),secureFiles=document.getElementById("secureFiles"),secureDob=document.getElementById("secureDob"),secureRequireDob=document.getElementById("secureRequireDob");
+function setMode(which){const report=which==="report",secure=which==="secure",referral=which==="referral";
+reportFields.hidden=!report;secureFields.hidden=!secure;referralFields.hidden=!referral;
+for(const [el,active] of [[modeReport,report],[modeSecure,secure],[modeReferral,referral]]){el.classList.toggle("selected",active);el.setAttribute("aria-pressed",String(active))}
+document.getElementById("result").style.display="none";secureResult.style.display="none";showErr("")}
+modeReport.onclick=()=>setMode("report");modeSecure.onclick=()=>setMode("secure");modeReferral.onclick=()=>setMode("referral");
 secureRequireDob.onchange=()=>{document.getElementById("secureDobBox").hidden=!secureRequireDob.checked};
 secureDob.addEventListener("input",()=>{secureDob.value=formatBirthValue(secureDob.value)});
 // File objects stay in memory while this page is open; every folder selection appends.
@@ -138,6 +157,41 @@ secureGo.onclick=async()=>{
   finally{secureUploading=false;secureFiles.disabled=false;secureGo.disabled=false;renderSelectedSecureFiles();secureGo.textContent="Dateien verschlüsseln und bereitstellen"}
 };
 document.getElementById("copySecureLink").onclick=async()=>{try{await navigator.clipboard.writeText(secureLink.textContent);document.getElementById("copySecureLink").textContent="Kopiert"}catch{showErr("Link konnte nicht automatisch kopiert werden.")}};
+// Isolated clinician referral beta. The existing patient report and document APIs are not touched.
+const referralAPI="/.netlify/functions/clinic-referral-beta";
+document.getElementById("referralBirth").addEventListener("input",e=>{e.target.value=formatBirthValue(e.target.value)});
+function referral64(b){let s="";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(s).replaceAll("+","-").replaceAll("/","_").replace(/=+$/g,"")}
+async function referralEncrypt(data,keyRaw){const key=await crypto.subtle.importKey("raw",keyRaw,"AES-GCM",false,["encrypt"]);
+const iv=crypto.getRandomValues(new Uint8Array(12));const bytes=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(data))));
+const buf=new Uint8Array(12+bytes.length);buf.set(iv);buf.set(bytes,12);return referral64(buf)}
+function referralRequestId(){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20)}
+document.getElementById("referralGo").onclick=async()=>{
+showErr("");document.getElementById("referralResult").style.display="none";
+const admin=document.getElementById("referralAdmin").value.trim(),caseId=document.getElementById("referralCase").value.trim().toUpperCase(),
+name=document.getElementById("referralName").value.trim(),birth=normalizeBirthDate(document.getElementById("referralBirth").value);
+if(!admin||!caseId||!name||!birth){showErr("Bitte Admin-Schlüssel, Fall-ID, Patientenname und ein gültiges Geburtsdatum eingeben.");return}
+if(!window.isSecureContext||!crypto?.subtle){showErr("Die sichere Verschlüsselung ist in diesem Browser nicht verfügbar.");return}
+const btn=document.getElementById("referralGo");btn.disabled=true;btn.textContent="Erstelle verschlüsselte Links …";
+try{
+ const raw=crypto.getRandomValues(new Uint8Array(32));const key=referral64(raw);
+ const data={v:1,type:"psynovia_clinic_referral_patient",name,birth:formatBirthValue(birth),case_id:caseId};
+ const ciphertext=await referralEncrypt(data,raw);
+ const r=await fetch(referralAPI,{method:"POST",headers:{"Content-Type":"application/json","x-admin-token":admin},
+  body:JSON.stringify({action:"create",case_id:caseId,patient_ciphertext:ciphertext}),cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+ const reply=await r.json().catch(()=>({}));if(!r.ok||!reply.ok)throw Error(reply.error||"request_failed");
+ // Bind the allocated request_id to both patient and response, without exposing personal data to the backend:
+ // request_id in the URL is matched by the backend-issued access token, while case_id is checked against saved clinical answer.
+ const clinicianLink="https://www.psynovia.de/klinische-zuweisung.html#token="+encodeURIComponent(reply.clinician_token)+"&key="+encodeURIComponent(key);
+ const adminLink="https://www.psynovia.de/klinische-zuweisung-antwort.html#token="+encodeURIComponent(reply.admin_token)+"&key="+encodeURIComponent(key);
+ document.getElementById("referralRecipientLink").textContent=clinicianLink;
+ document.getElementById("referralAdminLink").textContent=adminLink;
+ document.getElementById("referralResult").style.display="block";document.getElementById("referralResult").scrollIntoView({behavior:"smooth",block:"nearest"});
+}catch(e){console.error("referral_create",e);showErr(e.message==="case_not_found"?"Diese Fall-ID ist noch nicht im Psynovia-System vorhanden.":e.message==="admin_denied"?"Der Admin-Schlüssel wurde nicht akzeptiert.":"Linkerstellung fehlgeschlagen ("+e.message+"). Bitte Daten prüfen.")}
+finally{btn.disabled=false;btn.textContent="Zuweisungsbogen-Link erzeugen"}
+};
+for(const [id,target] of [["copyReferralRecipient","referralRecipientLink"],["copyReferralAdmin","referralAdminLink"]]){
+document.getElementById(id).onclick=()=>copyText(document.getElementById(target),document.getElementById(id))
+}
 async function copyText(el,button){try{await navigator.clipboard.writeText(el.textContent);button.textContent="Kopiert"}catch{showErr("Link konnte nicht automatisch kopiert werden.")}}
 document.getElementById("copyPatient").onclick=()=>copyText(patientLink,document.getElementById("copyPatient"));
 document.getElementById("copyClinic").onclick=()=>copyText(clinicLink,document.getElementById("copyClinic"));
