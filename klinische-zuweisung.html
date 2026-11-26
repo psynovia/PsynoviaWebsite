@@ -1,0 +1,105 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Psynovia | Klinischer Zuweisungsbogen</title>
+<style>
+:root{--navy:#07335f;--muted:#607d92;--line:#d8e8f2;--paper:#fff;--bg:#f4fafd;--orange:#ef9f43}
+*{box-sizing:border-box}body{margin:0;background:#f4fafd;color:var(--navy);font:15px/1.48 Arial,Helvetica,sans-serif}
+.shell{max-width:970px;margin:20px auto;padding:0 16px 38px}.sheet{border:1px solid #d3e6ee;border-radius:16px;background:#fff;box-shadow:0 10px 24px rgba(7,51,95,.07);padding:22px 28px}.mast{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}.mast img{width:63px;height:53px;object-fit:contain}.mast .brand{font-weight:900;font-size:17px}.brand-sub{font-size:11px;color:var(--muted)}.heading{margin:16px 0 11px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:baseline}h1{font-size:22px;letter-spacing:-.03em;margin:0}h2{font-size:17px;margin:0 0 7px}.heading-meta{font-size:12px;color:var(--muted)}
+.patient{display:grid;grid-template-columns:1.4fr 1fr 1.4fr;gap:12px;border:1px solid var(--line);border-radius:11px;padding:12px;background:#f6fbfd}.meta-name{font-size:11px;color:var(--muted)}.meta-value{font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.from{display:flex;align-items:center;gap:10px;margin:14px 0}.from label{font-size:12px;font-weight:bold;flex:0 0 auto}.line-input{flex:1}
+input:not([type=checkbox]):not([type=radio]),textarea{border:1px solid #b6d2e0;border-radius:9px;padding:10px 12px;color:var(--navy);font:inherit;width:100%;background:#fff}input:focus,textarea:focus{outline:2px solid #8bcfea}
+.primary-section{margin:14px 0 16px;border:1px solid #b8d7e8;border-radius:13px;background:#f7fcfe;padding:16px}.section-eyebrow{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#52778e}.reason-hint{margin:0 0 10px;font-size:13px;color:#456a82}.reason-input{min-height:180px;resize:vertical}
+.more-head{display:flex;justify-content:space-between;gap:12px;margin:12px 0 8px}.more-head span{font-size:12px;color:var(--muted)}
+.accordion{border:1px solid var(--line);border-radius:11px;margin:8px 0;overflow:hidden}.accordion summary,.always-heading{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 14px;background:#f7fbfd}.summary-title{font-weight:800}.summary-note{font-size:11px;color:#5a7d95;white-space:nowrap}.summary-note.done{color:#17603a}.summary-note.urgent{color:#ac5813}.panel{padding:13px 15px}.subtle,.details{font-size:12px;color:var(--muted);margin:0 0 9px}.details{margin-top:8px}.checkgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.mini-check{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;border:1px solid #d8e8f2;border-radius:8px;padding:9px}.mini-check input{width:auto;flex:0 0 auto;margin-top:3px;accent-color:var(--navy)}.field-caption{display:block;font-size:12px;font-weight:800;margin:12px 0 6px}.slim-input{height:39px}.compact-area{min-height:84px;resize:vertical}.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.inline-radio{display:flex;flex-wrap:wrap;gap:8px}.inline-radio label{min-width:120px}.med-wrap{margin-top:10px}.markrow{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid #dceaf2;border-radius:9px;margin:10px 0;cursor:pointer}.markrow input{margin-top:4px;accent-color:var(--navy)}.markrow span{display:block;color:var(--muted);font-size:12px}.markrow.urgent{border-color:#e9c998;background:#fff9ef}.callback{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#f6fbfd;border-radius:9px;padding:12px}.callback label{font-size:12px;font-weight:bold}.callback input{margin-top:5px}.actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:12px 18px;font:800 14px Arial;cursor:pointer;color:#fff;background:var(--navy)}.btn:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#e8f3f9;color:var(--navy)}.status{margin-top:12px;padding:11px;border-radius:9px;background:#eef9f3;color:#17603a;display:none}.status.visible{display:block}.status.error{background:#fff1f0;color:#9e2929}.footer-note{margin-top:12px;color:var(--muted);font-size:12px}
+[hidden]{display:none!important}@media(max-width:670px){.shell{padding:0 9px;margin:9px auto}.sheet{padding:15px}.patient{grid-template-columns:1fr 1fr}.patient>div:last-child{grid-column:1/-1}.checkgrid{grid-template-columns:1fr 1fr}.grid-2,.callback{grid-template-columns:1fr}.heading{gap:4px}h1{font-size:19px}.more-head{flex-wrap:wrap}.from{display:block}.from label{display:block;margin-bottom:5px}}@media print{body{background:#fff}.shell{margin:0;padding:0;max-width:none}.sheet{border:0;box-shadow:none;padding:0}.actions,.footer-note{display:none!important}details .panel{display:block!important}}
+</style></head><body><div class="shell"><main class="sheet">
+<header class="mast"><img src="/psynovia-logo.png" alt="Psynovia Logo"><div><div class="brand">Psynovia</div><div class="brand-sub">Privatpraxis für klinische Diagnostik</div></div></header>
+<div class="heading"><h1>Klinischer Zuweisungsbogen</h1><span class="heading-meta">Kurzrückmeldung der behandelnden Fachperson</span></div>
+<div class="patient" aria-label="Patientendaten">
+<div><div class="meta-name">Patient:in</div><div class="meta-value" id="patientName">Wird sicher geladen …</div></div>
+<div><div class="meta-name">Geburtsdatum</div><div class="meta-value" id="patientDob">–</div></div>
+<div><div class="meta-name">Psynovia-Fall-ID</div><div class="meta-value" id="patientCase">–</div></div></div>
+<div class="from"><label for="clinician">Rückmeldende Fachperson</label><input id="clinician" class="line-input" maxlength="160" placeholder="Ihr Name und Funktion (optional)"></div>
+<section class="primary-section"><div class="section-eyebrow">Zentrale Fragestellung</div><h2>Grund der Zuweisung</h2><p class="reason-hint">Bitte schildern Sie kurz Ihren klinischen Eindruck, der zur Zuweisung geführt hat.</p>
+<textarea class="reason-input" id="reason" rows="7" maxlength="8000" placeholder="Ihre klinische Einschätzung und wesentliche Beobachtungen …"></textarea></section>
+<div class="more-head"><strong>Klinische Ergänzungen</strong><span>Alle Angaben freiwillig</span></div>
+<details class="accordion" id="sectionSymptoms" open><summary><span class="summary-title">ADHS-bezogene Beobachtungen</span><span id="stateSymptoms" class="summary-note">Optional</span></summary><div class="panel">
+<p class="subtle">Welche Auffälligkeiten zeigen sich im Stationsalltag? Mehrfachauswahl möglich.</p>
+<div class="checkgrid" id="symptoms">
+<label class="mini-check"><input type="checkbox" value="Aufmerksamkeit / Konzentration">Aufmerksamkeit / Konzentration</label>
+<label class="mini-check"><input type="checkbox" value="Organisation / Handlungssteuerung">Organisation / Handlungssteuerung</label>
+<label class="mini-check"><input type="checkbox" value="Unruhe / Aktivitätsniveau">Unruhe / Aktivitätsniveau</label>
+<label class="mini-check"><input type="checkbox" value="Impulsivität">Impulsivität</label>
+<label class="mini-check"><input type="checkbox" value="Emotionsregulation">Emotionsregulation</label>
+<label class="mini-check"><input type="checkbox" id="noAdhd" value="Keine eindeutigen ADHS-Hinweise">Keine eindeutigen ADHS-Hinweise</label></div>
+<label class="field-caption" for="example">Konkretes Beispiel (optional)</label><input id="example" maxlength="2000" placeholder="Kurze Beobachtung aus dem Klinikalltag"></div></details>
+<details class="accordion" id="sectionDiagnostics"><summary><span class="summary-title">Differenzialdiagnostik &amp; medizinische Besonderheiten</span><span id="stateDiagnostics" class="summary-note">Optional</span></summary><div class="panel">
+<label class="field-caption" for="psych">Differenzialdiagnostisch relevante Faktoren / Persönlichkeits- und Interaktionsmuster</label>
+<textarea id="psych" class="compact-area" rows="3" maxlength="5000" placeholder="Relevante Symptome, Muster und andere mögliche Erklärungsfaktoren …"></textarea>
+<label class="field-caption">Medizinische Besonderheiten (soweit bekannt)</label>
+<div class="inline-radio" role="radiogroup" aria-label="Medizinische Besonderheiten">
+<label class="mini-check"><input type="radio" name="medical" value="none">Keine bekannt</label>
+<label class="mini-check"><input type="radio" name="medical" value="yes">Ja</label>
+<label class="mini-check"><input type="radio" name="medical" value="unknown">Keine Angabe</label></div>
+<div id="medicalTextWrap" class="med-wrap" hidden><textarea class="compact-area" id="medicalText" rows="3" maxlength="5000" placeholder="Welche Besonderheiten sind für die diagnostische Einordnung relevant?"></textarea></div>
+<p class="details">Z. B. Restless Legs, Schlafstörungen, Schmerzen, neurologische oder internistische Erkrankungen, relevante Medikation.</p></div></details>
+<details class="accordion" id="sectionStation"><summary><span class="summary-title">Stationskontext &amp; therapeutische Abstimmung</span><span id="stateStation" class="summary-note">Optional</span></summary><div class="panel"><div class="grid-2">
+<div><label class="field-caption" for="dynamics">Wichtige Stations-/Behandlungsdynamiken</label><textarea id="dynamics" class="compact-area" rows="4" maxlength="5000" placeholder="Aktuelle Spannungen, therapeutische Prozesse oder relevante Interaktionsmuster …"></textarea></div>
+<div><label class="field-caption" for="coordination">Was sollte ich vor dem diagnostischen Interview unbedingt wissen?</label><textarea id="coordination" class="compact-area" rows="4" maxlength="5000" placeholder="Wichtige Hintergründe, sensible Themen, vorab zu klärende Aspekte …"></textarea></div></div></div></details>
+<section class="accordion" id="sectionCallback"><div class="always-heading"><span class="summary-title">Telefonische Rücksprache &amp; Dringlichkeit</span><span id="stateCallback" class="summary-note">Optional</span></div><div class="panel">
+<label class="markrow" for="callback"><input id="callback" type="checkbox"><div><b>Ich möchte bestimmte Aspekte lieber telefonisch klären.</b><span>Telefonnummer und günstige Rückrufzeiten ergänzen.</span></div></label>
+<div class="callback" id="callbackFields" hidden><label>Telefon / Durchwahl <input id="phone" type="tel" maxlength="120" placeholder="Klinikdurchwahl" autocomplete="off"></label>
+<label>Günstige Rückrufzeiten <input id="times" maxlength="500" placeholder="z. B. Mo–Fr, 9–11 Uhr" autocomplete="off"></label></div>
+<label class="markrow urgent" for="urgent"><input id="urgent" type="checkbox"><div><b>Austausch VOR dem diagnostischen Interview dringend notwendig.</b><span>Wird in der Benachrichtigung an Psynovia hervorgehoben.</span></div></label></div></section>
+<p class="footer-note">Alle Angaben sind freiwillig. Die Rückmeldung wird erst beim Absenden verschlüsselt übertragen. Die übermittelten Daten werden ausschließlich in der Psynovia-Praxis entschlüsselt.</p>
+<div id="status" class="status" role="status"></div>
+<div class="actions"><button class="btn secondary" type="button" id="printBtn">Druckansicht</button><button class="btn" type="button" id="submitBtn" disabled>Sicher übermitteln</button></div>
+</main></div>
+<script>
+(()=>{"use strict";
+const API="/.netlify/functions/clinic-referral-beta",$=id=>document.getElementById(id);
+const h=new URLSearchParams(location.hash.slice(1)),token=h.get("token")||"",keyText=h.get("key")||"";
+let loaded=false,submitted=false,patient=null;
+function status(message,error=false){const el=$("status");el.textContent=message;el.className="status visible"+(error?" error":"")}
+function from64(s){if(!/^[A-Za-z0-9_-]+$/.test(s))throw Error("invalid_key");s=s.replaceAll("-","+").replaceAll("_","/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),x=>x.charCodeAt(0))}
+function to64(b){let s="";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(s).replaceAll("+","-").replaceAll("/","_").replace(/=+$/g,"")}
+async function cipher(payload){const raw=from64(keyText);if(raw.length!==32)throw Error("invalid_key");const k=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt"]);const iv=crypto.getRandomValues(new Uint8Array(12));const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(JSON.stringify(payload))));const out=new Uint8Array(12+c.length);out.set(iv);out.set(c,12);return to64(out)}
+async function decipher(encoded){const raw=from64(keyText);if(raw.length!==32)throw Error("invalid_key");const b=from64(encoded),k=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},k,b.slice(12))))}
+async function post(data){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw Error(d.error||"request_failed");return d}
+async function init(){try{
+ if(!window.isSecureContext||!crypto?.subtle||!token||!keyText)throw Error("missing_credentials");
+ const d=await post({action:"inspect",token});
+ patient=await decipher(d.patient_ciphertext);
+ if(patient?.v!==1||!patient.name||!patient.case_id)throw Error("invalid_patient_data");
+ $("patientName").textContent=patient.name;$("patientDob").textContent=patient.birth||"–";$("patientCase").textContent=patient.case_id;
+ submitted=!!d.submitted;loaded=true;$("submitBtn").disabled=submitted;
+ if(submitted)status("Für diesen Zuweisungslink liegt bereits eine Rückmeldung vor. Eine erneute Übermittlung ist nicht möglich.");
+ }catch(e){console.error("referral_init",e);status("Der persönliche Link konnte nicht geöffnet oder entschlüsselt werden. Bitte den vollständigen Link aus der E-Mail verwenden.",true)}}
+document.querySelectorAll('input[name="medical"]').forEach(el=>el.addEventListener("change",()=>{$("medicalTextWrap").hidden=document.querySelector('input[name="medical"]:checked')?.value!=="yes"}));
+$("callback").addEventListener("change",()=>{$("callbackFields").hidden=!$("callback").checked});
+const symptoms=[...document.querySelectorAll('#symptoms input[type="checkbox"]')];
+symptoms.forEach(el=>el.addEventListener("change",()=>{if(el.checked){if(el.id==="noAdhd")symptoms.filter(c=>c!==el).forEach(c=>c.checked=false);else $("noAdhd").checked=false}}));
+$("printBtn").onclick=()=>{const parts=document.querySelectorAll("details.accordion");parts.forEach(p=>p.open=true);window.print()};
+$("submitBtn").onclick=async()=>{
+ if(!loaded||submitted)return;
+ if(!confirm("Klinische Rückmeldung jetzt verschlüsselt an Psynovia übermitteln?"))return;
+ const btn=$("submitBtn");btn.disabled=true;btn.textContent="Verschlüssele und übermittle …";
+ try{
+  const data={v:1,type:"psynovia_clinic_referral_reply",request_id:patient.request_id,case_id:patient.case_id,
+    clinician:$("clinician").value.trim(),reason:$("reason").value.trim(),
+    symptoms:symptoms.filter(c=>c.checked).map(c=>c.value),example:$("example").value.trim(),
+    psych:$("psych").value.trim(),medical:document.querySelector('input[name="medical"]:checked')?.value||"",
+    medical_text:$("medicalText").value.trim(),dynamics:$("dynamics").value.trim(),coordination:$("coordination").value.trim(),
+    callback:$("callback").checked,phone:$("callback").checked?$("phone").value.trim():"",
+    times:$("callback").checked?$("times").value.trim():"",urgent:$("urgent").checked,
+    submitted_at:new Date().toISOString()};
+  const response_ciphertext=await cipher(data);
+  await post({action:"submit",token,response_ciphertext,callback:data.callback,urgent:data.urgent});
+  submitted=true;status("Vielen Dank. Ihre klinische Rückmeldung wurde verschlüsselt übermittelt.");
+ }catch(e){console.error("referral_submit",e);status(e.message==="already_submitted"?
+  "Die Rückmeldung wurde bereits übermittelt. Bitte nicht erneut absenden.":
+  "Die Übermittlung wurde nicht bestätigt. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",true)}
+ finally{btn.disabled=submitted;btn.textContent="Sicher übermitteln"}
+};
+init();
+})();
+</script></body></html>
