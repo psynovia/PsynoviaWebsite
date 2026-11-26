@@ -1,0 +1,46 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Psynovia | Klinische Rückmeldung lesen</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f4fafd;color:#07335f;font:15px/1.5 Arial,Helvetica,sans-serif}main{max-width:880px;margin:22px auto;padding:0 16px}.sheet{background:white;border:1px solid #d6e8f1;border-radius:16px;padding:24px;box-shadow:0 10px 24px #07335f11}.mast{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d8e8f2;padding-bottom:12px}.mast img{width:63px;height:53px;object-fit:contain}h1{font-size:23px;margin:15px 0 6px}h2{font-size:17px;margin:0 0 9px}.hint{color:#607d92;font-size:13px}.patient{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;background:#f6fbfd;border:1px solid #d6e8f1;border-radius:10px;margin:18px 0}.patient small{display:block;color:#607d92}.patient strong{overflow-wrap:anywhere}.section{border:1px solid #d6e8f1;border-radius:12px;margin:12px 0;padding:15px}.section p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}.alert{background:#fff7e8;border-color:#e6c187}.badge{display:inline-block;background:#eef9f3;color:#17603a;padding:5px 9px;border-radius:8px;font-weight:800}.error{background:#fff0ef;color:#a52a2a;border-radius:9px;padding:12px}.button{background:#07335f;color:#fff;border:0;border-radius:9px;padding:11px 17px;font-weight:800;cursor:pointer;margin:8px 8px 0 0}.button.secondary{color:#07335f;background:#e8f3f9}.line{padding:7px 0;border-bottom:1px solid #edf2f4}.line:last-child{border:0}.value{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0}@media(max-width:620px){.patient{grid-template-columns:1fr 1fr}.sheet{padding:15px}main{padding:0 9px}.patient>div:last-child{grid-column:1/-1}}@media print{body{background:white}.sheet{border:0;box-shadow:none}.button{display:none!important}}</style></head>
+<body><main><div class="sheet"><header class="mast"><img src="/psynovia-logo.png" alt="Psynovia"><div><strong>Psynovia</strong><div class="hint">Interner geschützter Abruf</div></div></header>
+<h1>Klinische Rückmeldung</h1><p class="hint">Nur mit dem internen Antwortlink zugänglich. Die Entschlüsselung erfolgt lokal in deinem Browser.</p>
+<div id="status" role="status">Rückmeldung wird geladen …</div>
+<div id="content" hidden>
+<div class="patient"><div><small>Patient:in</small><strong id="name"></strong></div><div><small>Geburtsdatum</small><strong id="birth"></strong></div><div><small>Fall-ID</small><strong id="case"></strong></div></div>
+<div class="section" id="flags" hidden><h2>Besonderer Abstimmungsbedarf</h2><p id="flagsText"></p></div>
+<div class="section"><h2>Grund der Zuweisung</h2><p id="reason"></p></div>
+<div class="section"><h2>ADHS-bezogene Beobachtungen</h2><p id="symptoms"></p><p id="example"></p></div>
+<div class="section"><h2>Differenzialdiagnostik &amp; medizinische Besonderheiten</h2><div class="line"><strong>Differenzialdiagnostische Hinweise</strong><p id="psych"></p></div><div class="line"><strong>Medizinische Besonderheiten</strong><p id="medical"></p></div></div>
+<div class="section"><h2>Stationskontext &amp; Abstimmung</h2><div class="line"><strong>Stations-/Behandlungsdynamiken</strong><p id="dynamics"></p></div><div class="line"><strong>Vor dem Interview wichtig</strong><p id="coordination"></p></div></div>
+<div class="section"><h2>Rückruf</h2><p id="callback"></p></div>
+<div class="section"><h2>Rückmeldende Fachperson</h2><p id="clinician"></p><p class="hint" id="submittedAt"></p></div>
+<button class="button secondary" id="print" type="button">Druckansicht</button><button class="button" id="export" type="button">Verschlüsselt empfangene Angaben als JSON exportieren</button>
+</div></div></main>
+<script>
+(()=>{"use strict";const $=id=>document.getElementById(id);
+const h=new URLSearchParams(location.hash.slice(1)),token=h.get("token")||"",keyText=h.get("key")||"";
+const API="/.netlify/functions/clinic-referral-beta";let exportData=null;
+function status(s,bad=false){$("status").textContent=s;$("status").className=bad?"error":"hint"}
+function from64(s){if(!/^[A-Za-z0-9_-]+$/.test(s))throw Error("invalid_key");s=s.replaceAll("-","+").replaceAll("_","/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),x=>x.charCodeAt(0))}
+async function decipher(encoded){const raw=from64(keyText);if(raw.length!==32)throw Error("invalid_key");const b=from64(encoded),k=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},k,b.slice(12))))}
+function put(id,v){$(id).textContent=String(v||"–")}
+async function read(){try{if(!token||!keyText||!window.isSecureContext||!crypto?.subtle)throw Error("invalid_credentials");
+ const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"admin_read",token}),cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+ const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw Error(data.error||"read_failed");
+ const patient=await decipher(data.patient_ciphertext);if(patient?.v!==1||!patient.name||!patient.case_id)throw Error("invalid_patient_data");
+ put("name",patient.name);put("birth",patient.birth);put("case",patient.case_id);
+ if(!data.response_ciphertext){status("Noch keine Rückmeldung eingegangen. Du kannst diesen Link später erneut öffnen. Die Gültigkeit der Anfrage endet am "+new Date(data.expires_at).toLocaleDateString("de-DE")+".");return}
+ const d=await decipher(data.response_ciphertext);if(d?.v!==1||d.type!=="psynovia_clinic_referral_reply"||d.request_id!==patient.request_id||d.case_id!==patient.case_id)throw Error("invalid_response");
+ const val=id=>d[id]||"–";put("reason",val("reason"));put("symptoms",Array.isArray(d.symptoms)&&d.symptoms.length?d.symptoms.join(" · "):"Keine Auswahl");put("example",val("example"));
+ put("psych",val("psych"));put("medical",({none:"Keine bekannt",yes:"Ja",unknown:"Keine Angabe"}[d.medical]||"Keine Angabe")+(d.medical==="yes"&&d.medical_text?"\n"+d.medical_text:""));
+ put("dynamics",val("dynamics"));put("coordination",val("coordination"));put("clinician",val("clinician"));
+ put("callback",d.callback?"Telefonische Rücksprache gewünscht\nTelefon: "+(d.phone||"nicht angegeben")+"\nGünstige Zeiten: "+(d.times||"nicht angegeben"):"Keine Rückrufbitte");
+ const flags=[d.callback?"Telefonische Rücksprache gewünscht":"",d.urgent?"Austausch VOR dem diagnostischen Interview dringend notwendig":""].filter(Boolean);
+ if(flags.length){$("flags").hidden=false;$("flags").classList.add("alert");put("flagsText",flags.join("\n"))}
+ put("submittedAt","Übermittelt: "+(d.submitted_at?new Date(d.submitted_at).toLocaleString("de-DE"):"–"));
+ exportData={patient,response:d,request_id:data.request_id,submitted_at:data.submitted_at};
+ $("content").hidden=false;status("Rückmeldung sicher entschlüsselt.");
+ }catch(e){console.error("referral_read",e);status("Der Antwortlink ist ungültig oder die Rückmeldung konnte nicht entschlüsselt werden. Bitte den vollständigen internen Link verwenden.",true)}}
+$("print").onclick=()=>window.print();
+$("export").onclick=()=>{if(!exportData)return;const url=URL.createObjectURL(new Blob([JSON.stringify(exportData,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="Psynovia_Klinische_Zuweisung_"+exportData.patient.case_id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)};
+read();
+})();
+</script></body></html>
