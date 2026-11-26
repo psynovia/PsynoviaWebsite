@@ -25,7 +25,7 @@ function put(id,v){$(id).textContent=String(v||"–")}
 async function read(){try{if(!token||!keyText||!window.isSecureContext||!crypto?.subtle)throw Error("invalid_credentials");
  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"admin_read",token}),cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
  const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw Error(data.error||"read_failed");
- const patient=await decipher(data.patient_ciphertext);if(patient?.v!==1||!patient.name||!patient.case_id)throw Error("invalid_patient_data");
+ const patient=await decipher(data.patient_ciphertext);patient.request_id=data.request_id;if(patient?.v!==1||!patient.name||!patient.case_id)throw Error("invalid_patient_data");
  put("name",patient.name);put("birth",patient.birth);put("case",patient.case_id);
  if(!data.response_ciphertext){status("Noch keine Rückmeldung eingegangen. Du kannst diesen Link später erneut öffnen. Die Gültigkeit der Anfrage endet am "+new Date(data.expires_at).toLocaleDateString("de-DE")+".");return}
  const d=await decipher(data.response_ciphertext);if(d?.v!==1||d.type!=="psynovia_clinic_referral_reply"||d.request_id!==patient.request_id||d.case_id!==patient.case_id)throw Error("invalid_response");
