@@ -69,6 +69,7 @@ async function init(){try{
  if(!window.isSecureContext||!crypto?.subtle||!token||!keyText)throw Error("missing_credentials");
  const d=await post({action:"inspect",token});
  patient=await decipher(d.patient_ciphertext);
+ patient.request_id=d.request_id;
  if(patient?.v!==1||!patient.name||!patient.case_id)throw Error("invalid_patient_data");
  $("patientName").textContent=patient.name;$("patientDob").textContent=patient.birth||"–";$("patientCase").textContent=patient.case_id;
  submitted=!!d.submitted;loaded=true;$("submitBtn").disabled=submitted;
