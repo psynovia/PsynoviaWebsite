@@ -11,26 +11,26 @@ $('testBanner').hidden = !local;
 const formats = {
   Video: {
     theme: 'video', label: 'ONLINE · VIDEOTERMIN', name: 'Online-Videotermin',
-    instruction: 'Ihr Gespräch findet per Video statt – Sie kommen nicht in die Praxis oder Klinik.',
-    choice: 'Ich habe verstanden: Ich nehme online per Video teil und komme nicht vor Ort.',
-    advice: 'Sie nehmen mit einem internetfähigen Gerät per Video teil. Falls Ihnen der Zugangslink noch fehlt, wenden Sie sich bitte an die Praxis.'
+    instruction: 'Ihr Gespräch findet per Video statt.',
+    choice: 'Ich habe verstanden, dass es ein Online-Termin ist.',
+    advice: 'Falls Ihnen der Zugangslink noch fehlt, wenden Sie sich bitte an die Praxis.'
   },
   Klinik: {
     theme: 'onsite', label: 'VOR ORT · KLINIK', name: 'Vor-Ort-Termin in der Klinik',
-    instruction: 'Ihr Gespräch findet persönlich in der Klinik statt – nicht online.',
-    choice: 'Ich habe verstanden: Ich komme persönlich in die Klinik. Es ist kein Online-Termin.',
-    advice: 'Bitte kommen Sie zur vereinbarten Uhrzeit in die Klinik. Beachten Sie die Ihnen mitgeteilte Adresse.'
+    instruction: 'Ihr Gespräch findet persönlich in der Klinik statt.',
+    choice: 'Ich habe verstanden, dass es ein Vor-Ort-Termin ist.',
+    advice: ''
   },
   Praxis: {
     theme: 'onsite', label: 'VOR ORT · PRAXIS', name: 'Vor-Ort-Termin in der Praxis',
-    instruction: 'Ihr Gespräch findet persönlich in der Praxis statt – nicht online.',
-    choice: 'Ich habe verstanden: Ich komme persönlich in die Praxis. Es ist kein Online-Termin.',
-    advice: 'Bitte kommen Sie zur vereinbarten Uhrzeit in die Praxis. Beachten Sie die Ihnen mitgeteilte Adresse.'
+    instruction: 'Ihr Gespräch findet persönlich in der Praxis statt.',
+    choice: 'Ich habe verstanden, dass es ein Vor-Ort-Termin ist.',
+    advice: ''
   }
 };
 const mixed = {
   theme: 'mixed', label: 'ONLINE ODER PERSÖNLICH VOR ORT',
-  instruction: 'Achten Sie auf die Kennzeichnung bei jedem Termin. Online bedeutet per Video. Vor Ort bedeutet, dass Sie persönlich erscheinen.'
+  instruction: 'Bitte achten Sie auf die Terminart.'
 };
 function mode(s) {
   return Object.prototype.hasOwnProperty.call(formats, s?.location) ? formats[s.location] : null;
@@ -102,6 +102,7 @@ function finish(j) {
     if (info) panel('receiptFormat',info);
     $('receiptDate').textContent = format(j.slot).title + ' · ' + format(j.slot).sub;
     $('receiptAdvice').textContent = info ? info.advice : 'Bitte klären Sie die Terminart mit der Praxis.';
+    $('receiptAdvice').hidden = !$('receiptAdvice').textContent;
   }
   announce(cancelled ? 'Dieser Termin ist nicht mehr aktiv.' : local ? 'Testbuchung erfolgreich.' : 'Ihre Buchungsbestätigung: ' + j.receipt);
   $('title').focus({preventScroll:true});
