@@ -110,7 +110,7 @@ function finish(j) {
 }
 function draw(slots) {
   clearSelection(); $('receiptPanel').hidden = true; $('slots').replaceChildren();
-  const valid = slots.filter(s => mode(s));
+  const valid = slots.filter(s => mode(s)).sort((a,b) => Date.parse(a.start_at) - Date.parse(b.start_at));
   if (!valid.length) {
     $('orientation').hidden = true;
     announce(slots.length ? 'Bitte klären Sie die Terminart direkt mit der Praxis.' : 'Momentan ist kein angebotener Termin mehr frei. Bitte wenden Sie sich an die Praxis.');
