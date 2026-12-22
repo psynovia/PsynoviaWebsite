@@ -19,6 +19,11 @@
 <p id="intro">Hier können Sie ergänzende Unterlagen sicher an Psynovia übermitteln.</p>
 <div class="box secure"><strong>Verschlüsselung direkt auf Ihrem Gerät</strong><p class="hint" style="margin-top:6px">Die Datei wird bereits in Ihrem Browser verschlüsselt. Erst danach wird sie hochgeladen. Auch der ursprüngliche Dateiname wird nur innerhalb der verschlüsselten Datei gespeichert.</p></div>
 <div id="caseBox" class="box" style="display:none"><div class="hint">Fall-ID</div><div id="caseId" class="reference"></div><div id="expiry" class="hint" style="margin-top:6px"></div></div>
+<div id="referralChoice" style="display:none;margin:18px 0;padding:18px;border:1px solid #BCD8E6;border-radius:16px;background:#F2F8FC">
+  <h2 style="margin:0 0 6px;font-size:1.2rem;color:#153E59">Klinischen Zuweisungsbogen ausfüllen</h2>
+  <p style="margin:0 0 14px">Die Angaben zu Ihrem Patienten bzw. Ihrer Patientin sind bereits vorausgefüllt. Alternativ können Sie unten eine eigene klinische Einschätzung hochladen.</p>
+  <a id="referralOpen" style="display:inline-block;background:#174C70;color:white;padding:11px 20px;border-radius:10px;font-weight:700;text-decoration:none" rel="noreferrer">Zuweisungsbogen öffnen</a>
+</div>
 <div id="uploadArea" style="display:none">
 <div class="filebox"><label for="files"><strong>Dateien auswählen</strong></label><p id="formatHint" class="hint"></p><input id="files" type="file" multiple></div>
 <div id="fileList" class="files"></div>
@@ -100,6 +105,13 @@ function configurePurpose(status){
   document.getElementById("formatHint").textContent=clinic
     ?"PDF, DOCX, DOC oder TXT · maximal 30 MB pro Datei"
     :"PDF, JPG, PNG oder HEIC · maximal 30 MB pro Datei";
+  const k=new URLSearchParams(location.hash.slice(1)).get("key")||"";
+  if(clinic&&/^[A-Za-z0-9_-]{43}$/.test(k)){
+    document.getElementById("title").textContent="Klinische Rückmeldung an Psynovia";
+    document.getElementById("intro").textContent="Füllen Sie den vorausgefüllten Zuweisungsbogen aus oder übermitteln Sie Ihre eigenen Unterlagen.";
+    document.getElementById("referralOpen").href="klinische-zuweisung-intake.html#"+new URLSearchParams({token:uploadToken,key:k}).toString();
+    document.getElementById("referralChoice").style.display="block";
+  }
   if(status.mode==="test") document.getElementById("testBadge").style.display="inline-block";
 }
 
