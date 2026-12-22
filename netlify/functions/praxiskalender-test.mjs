@@ -1,9 +1,10 @@
+import {dispatch} from './praxiskalender-mail-test.mjs';
 import {createHash} from 'node:crypto';
 const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'};
 const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
 const ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, TOKEN=/^[A-Za-z0-9_-]{43}$/;
 const PROJECT='https://vbwmtfndmechunmehijw.supabase.co';
-export default async function handler(req){
+export default async function handler(req,context){
  if(req.method!=='POST')return reply({error:'Nur POST erlaubt.'},405);
  const origin=req.headers.get('origin');
  if((origin&&origin!==new URL(req.url).origin)||req.headers.get('sec-fetch-site')==='cross-site')return reply({error:'Ungültige Herkunft.'},403);
@@ -30,6 +31,9 @@ export default async function handler(req){
   if(!r.ok)return reply({error:'Testbuchung derzeit nicht verfügbar.'},503);
   const j=await r.json();if(!j||typeof j!=='object'||Array.isArray(j))return reply({error:'Ungültige Serverantwort.'},503);
   const status=[400,404,409,429,503].includes(j.status)?j.status:400;
+  if(!j.error && p.op==='invite_book' && j.status==='booked' && ID.test(j.receipt||'')){
+   try{const task=dispatch({invitationId:j.receipt,context}).catch(()=>{});if(typeof context?.waitUntil==='function')context.waitUntil(task);else await task;}catch{/* booking remains successful; scheduled worker retries */}
+  }
   return j.error?reply({error:String(j.error).slice(0,200)},status):reply(j);
  }catch{return reply({error:'Testbuchung derzeit nicht verfügbar.'},503)}
 }
