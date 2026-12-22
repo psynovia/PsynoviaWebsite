@@ -13,19 +13,19 @@ const formats = {
     theme: 'video', label: 'ONLINE · VIDEOTERMIN', name: 'Online-Videotermin',
     instruction: 'Ihr Gespräch findet per Video statt.',
     choice: 'Ich habe verstanden, dass es ein Online-Termin ist.',
-    advice: 'Falls Ihnen der Zugangslink noch fehlt, wenden Sie sich bitte an die Praxis.'
+    advice: 'Sie erhalten Ihre Terminbestätigung sowie den persönlichen Zugangslink zu Ihrem Videotermin in einer separaten E-Mail innerhalb der nächsten Tage, spätestens vor Ihrem Termin. Sie müssen aktuell nichts weiter tun.'
   },
   Klinik: {
     theme: 'onsite', label: 'VOR ORT · KLINIK', name: 'Vor-Ort-Termin in der Klinik',
     instruction: 'Ihr Gespräch findet persönlich in der Klinik statt.',
     choice: 'Ich habe verstanden, dass es ein Vor-Ort-Termin ist.',
-    advice: ''
+    advice: 'Sie erhalten Ihre Terminbestätigung in einer separaten E-Mail innerhalb der nächsten Tage, spätestens vor Ihrem Termin. Sie müssen aktuell nichts weiter tun.'
   },
   Praxis: {
     theme: 'onsite', label: 'VOR ORT · PRAXIS', name: 'Vor-Ort-Termin in der Praxis',
     instruction: 'Ihr Gespräch findet persönlich in der Praxis statt.',
     choice: 'Ich habe verstanden, dass es ein Vor-Ort-Termin ist.',
-    advice: ''
+    advice: 'Sie erhalten Ihre Terminbestätigung in einer separaten E-Mail innerhalb der nächsten Tage, spätestens vor Ihrem Termin. Sie müssen aktuell nichts weiter tun.'
   }
 };
 const mixed = {
