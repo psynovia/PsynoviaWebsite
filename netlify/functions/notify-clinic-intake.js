@@ -15,7 +15,7 @@ exports.handler = async function(event) {
 
     const body = JSON.parse(event.body || "{}");
     const ref = String(body.intake_reference || "").trim().toUpperCase();
-    const questionsOpen = String(body.explanation_status || "") === "questions_open";
+    
     if (!/^K-[A-HJ-NP-Z2-9]{8}$/.test(ref)) return json(400, { ok: false, error: "invalid_reference" });
 
     const headers = {
@@ -24,22 +24,40 @@ exports.handler = async function(event) {
     };
 
     const check = await fetch(
-      `${SUPABASE_URL}/rest/v1/clinic_intake_submissions?intake_reference=eq.${encodeURIComponent(ref)}&select=submission_id,case_id,notification_status,created_at&limit=1`,
+      `${SUPABASE_URL}/rest/v1/clinic_intake_submissions?intake_reference=eq.${encodeURIComponent(ref)}&select=submission_id,case_id,notification_status,created_at,explanation_status&limit=1`,
       { headers }
     );
     const rows = await check.json();
     if (!check.ok || !Array.isArray(rows) || !rows.length) return json(404, { ok: false, error: "reference_not_found" });
     if (rows[0].notification_status === "sent") return json(200, { ok: true, already_sent: true });
 
+    const questionsOpen = String(rows[0].explanation_status || "") === "questions_open";
     const caseId = String(rows[0].case_id || "").trim().toUpperCase();
     const validCaseId = /^CHIEM-[0-9]{4}-[A-HJ-NP-Z2-9]{8}$/.test(caseId);
     const displayId = validCaseId ? caseId : ref;
 
-    let clinicUploadUrl = "";
+    let clinicUploadUrl = "", hasReferral = false;
+    const secret = /^[A-Za-z0-9_-]{43}$/;
+    const hash = value => crypto.createHash("sha256").update(value, "utf8").digest("hex");
+    let referral = null;
     if (!questionsOpen && validCaseId) {
-      const token = crypto.randomBytes(32).toString("base64url");
+      // Check the case-bound new session, even on an unauthorized retry of the old
+      // public notification endpoint. A caller cannot rotate an issued referral.
+      const rr=await fetch(`${SUPABASE_URL}/rest/v1/clinic_referral_intake_v1?submission_id=eq.${encodeURIComponent(rows[0].submission_id)}&select=request_id,case_id,token_hash,key_hash,expires_at&limit=1`,{headers});
+      if(!rr.ok)return json(502,{ok:false,error:"clinic_referral_lookup_failed"});
+      referral=(await rr.json())?.[0]||null;
+      if(referral){
+        if(!secret.test(body.referral_token||"") || !secret.test(body.referral_key||"") ||
+           hash(body.referral_token)!==referral.token_hash || hash(body.referral_key)!==referral.key_hash ||
+           referral.case_id!==caseId || new Date(referral.expires_at).getTime()<=Date.now())
+          return json(403,{ok:false,error:"referral_access_denied"});
+        hasReferral=true;
+      }
+    }
+    if (!questionsOpen && validCaseId) {
+      const token = hasReferral ? body.referral_token : crypto.randomBytes(32).toString("base64url");
       const tokenHash = crypto.createHash("sha256").update(token, "utf8").digest("hex");
-      const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      const expiresAt = hasReferral ? referral.expires_at : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
       const tokenWrite = await fetch(
         `${SUPABASE_URL}/rest/v1/clinic_document_upload_tokens_v2?on_conflict=case_id,purpose`,
@@ -48,7 +66,7 @@ exports.handler = async function(event) {
           headers: {
             ...headers,
             "Content-Type": "application/json",
-            Prefer: "resolution=merge-duplicates,return=minimal"
+            Prefer: hasReferral ? "resolution=ignore-duplicates,return=minimal" : "resolution=merge-duplicates,return=minimal"
           },
           body: JSON.stringify({
             case_id: caseId,
@@ -64,7 +82,13 @@ exports.handler = async function(event) {
       );
 
       if (!tokenWrite.ok) return json(502, { ok: false, error: "clinic_upload_link_failed" });
-      clinicUploadUrl = `https://www.psynovia.de/klinik-unterlagen.html#token=${encodeURIComponent(token)}`;
+      if(hasReferral){
+        const tr=await fetch(`${SUPABASE_URL}/rest/v1/clinic_document_upload_tokens_v2?case_id=eq.${encodeURIComponent(caseId)}&purpose=eq.clinic_collateral&select=token_hash,revoked_at,expires_at&limit=1`,{headers});
+        const trr=(await tr.json().catch(()=>[]))?.[0];
+        if(!tr.ok||!trr||trr.token_hash!==referral.token_hash||trr.revoked_at||new Date(trr.expires_at).getTime()<=Date.now())return json(409,{ok:false,error:"clinic_upload_token_conflict"});
+      }
+      clinicUploadUrl = `https://www.psynovia.de/klinik-unterlagen.html#token=${encodeURIComponent(token)}`+(hasReferral?"&key="+encodeURIComponent(body.referral_key):"");
+
     }
 
     const subject = questionsOpen
@@ -79,7 +103,15 @@ Status: Fragen vor Beginn noch offen – keine Zugänge versendet.
 Fall-ID: ${displayId}
 
 Bitte den Fall persönlich prüfen und Kontakt aufnehmen. Die personenbezogenen Angaben befinden sich ausschließlich im verschlüsselten Intake und können anhand der Fall-ID lokal entschlüsselt werden.`
-      : `Neue verschlüsselte Klinikaufnahme eingegangen.
+      : hasReferral ? `Neue verschlüsselte Klinikaufnahme eingegangen.
+
+Fall-ID: ${displayId}
+
+Persönlicher Klinik-Link zum vorausgefüllten Zuweisungsbogen oder sicheren Dokumentenupload:
+${clinicUploadUrl}
+
+Bitte nur bei vorliegender Schweigepflichtentbindung und ausschließlich an die behandelnde Fachperson weiterleiten. Name und Geburtsdatum werden erst auf der verlinkten Seite entschlüsselt.
+` : `Neue verschlüsselte Klinikaufnahme eingegangen.
 
 Fall-ID: ${displayId}
 
@@ -94,7 +126,8 @@ Die personenbezogenen Angaben befinden sich ausschließlich im verschlüsselten 
       method: "POST",
       headers: {
         Authorization: `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        ...(hasReferral?{"Idempotency-Key":"psynovia-intake-referral-"+rows[0].submission_id}:{})
       },
       body: JSON.stringify({
         from: RESEND_FROM_EMAIL,
